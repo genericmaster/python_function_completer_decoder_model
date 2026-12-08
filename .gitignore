@@ -1,0 +1,6 @@
+weights
+tokenizer
+notebook
+__pycache__
+.dist
+.vscode
