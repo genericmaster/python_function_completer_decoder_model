@@ -44,7 +44,25 @@ with open("evaluation/datasets/parsed_code.jsonl",mode="w") as file:
          example_dict = {"id":index,"parsed_code":row}
          example_dict=json.dumps(example_dict)
          file.write(example_dict+"\n")
-         
+
+def does_code_run_no_asserts(dataset):
+    "run each function on its test inputs without comparing results, to measure how much of the code runs without errors"
+    total = len(dataset)
+    code_ran = 0
+    for row in dataset:
+        # keep only the call from each test: "assert f(x) == y" -> "f(x)"
+        calls = [ast.unparse(ast.parse(test).body[0].test.left) for test in row["tests"]]
+        with open("evaluation/runnable_code_envoronment.py", "w") as f:
+            f.write(row["code"] + "\n" + "\n".join(calls))
+        try:
+            process = subprocess.run(["python", "evaluation/runnable_code_envoronment.py"], capture_output=True, timeout=15)
+            if process.returncode == 0:
+                code_ran += 1
+        except subprocess.TimeoutExpired as e:
+            print(f"hit time limit :{e}")
+
+    return f"code_ran : {code_ran/total}, code_failed_run : {1 - code_ran/total}"
+     
 def does_code_run(dataset):
     "implememnt a test samples as well as timeout for all relevant code in the dataset and get a measure of how much of the code is runnable"
     total=len(dataset)
@@ -56,13 +74,12 @@ def does_code_run(dataset):
             process=subprocess.run(["python","evaluation/runnable_code_envoronment.py"],capture_output=True,timeout=15)
             if process.returncode==0:
                 code_pass_run+=1
-                print(row["code"])
+                
         except subprocess.TimeoutExpired as e:
             print(f"hit time limit :{e}")
             
     return f"code_passed : {code_pass_run/total}, code_failed_run : {1- code_pass_run/total}"  
             
-        
+print(does_code_run_no_asserts(not_hit_limit_dataset))       
 print(does_code_run(not_hit_limit_dataset))  
-                
-
+            

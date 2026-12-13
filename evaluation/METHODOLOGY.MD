@@ -6,4 +6,10 @@
 - next is to check from 349 examples how many are runnable code
 - from 249 examples that parsed only 5 were actual runnable correct code ,6 where lucky correct passses on tests  that would have failed for otther cases , the rest all failed the test
 
-## hypothesis[]
+## hypothesis:
+ ### h1: model is only follows docstring if function header is not frequently seen in training
+        ** STATEMENT** - when function header  is from frequently seen examples from dataset source the model ignores whatever the docstring says
+
+        **Measure** -  take a large batch of common functions and contaminate  docstring and keep other the same
+
+        **Groups** -    

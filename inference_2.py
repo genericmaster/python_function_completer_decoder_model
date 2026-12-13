@@ -22,7 +22,7 @@ def GreedyDecoding(model_tokenizer, model, prompt, max_length=300):
         generated = []
         for _ in range(max_length):
             logits = model.forward(decoder_input)[:, -1, :]
-            logits=logits
+            logits = pt.softmax(logits,dim=-1)
             next_token = pt.argmax(logits, dim=-1, keepdim=True)
             generated.append(next_token.item())
             decoder_input = pt.cat([decoder_input, next_token], dim=1)
@@ -32,3 +32,19 @@ def GreedyDecoding(model_tokenizer, model, prompt, max_length=300):
                 break
     full = ids+generated
     return model_tokenizer.decode(full)
+
+weights = pt.load(r'weights\real_final_weights.pt', map_location=device, weights_only=False)
+model.load_state_dict(weights)
+prompt = '''def count_Squares(m, n):
+    """
+    Count the number of squares of every size that fit in an m by n rectangle grid.
+
+    Args:
+        m: The number of rows in the grid.
+        n: The number of columns in the grid.
+
+    Returns:
+        The total number of squares of all sizes in the grid.
+    """
+'''
+print(GreedyDecoding(tokenizer, model, prompt))
